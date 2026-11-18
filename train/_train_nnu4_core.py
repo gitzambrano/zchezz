@@ -291,8 +291,8 @@ DATASETS = [
 #   big   : ~9M rows    (run `import_lc0.py --big --go` first — see its docstring)
 BIN_DATASETS = [
     # {"path": "C:/nnue_checkpoints/selfplay/gen1/*.bin", "pct": 1.00, "k": 1.0, "name": "gen1"},
-    # {"path": "C:/Zchezz/data/private_source_061/*.bin",   "pct": 1.00, "k": 1.0, "name": "private_source_067"},
-    # {"path": "C:/Zchezz/data/private_source_072/*.bin",      "pct": 1.00, "k": 1.0, "name": "private_source_081"},
+    # {"path": "data/private_source_061/*.bin",   "pct": 1.00, "k": 1.0, "name": "private_source_067"},
+    # {"path": "data/private_source_072/*.bin",      "pct": 1.00, "k": 1.0, "name": "private_source_081"},
 ]
 
 
@@ -967,7 +967,7 @@ def iter_bin_rows(source: SourceSpec, chunk_rows: int, split: Literal["train", "
         chunk_idx = idx[start:start + chunk_rows]
         records = ds.get_batch(chunk_idx)
         if source.k < 1.0:
-            y = dataset.dense_lookahead_target(records["eval_cp"], records["game_result"], k_res=source.k)
+            y = dataset.dense_lookahead_target_indexed(ds, chunk_idx, k_res=source.k)
         else:
             y = dataset.wl_target(records["eval_cp"], records["game_result"], k=source.k)
         yield records["board"], records["stm"], y
