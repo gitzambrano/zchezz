@@ -107,3 +107,4 @@
 - `docs/repository-layout.md` gives source roles and compatibility rules.
 - Keep generated reports and environments under the ignored `artifacts/`.
 - Preserve frozen snapshots and active experiments during cleanup.
+
