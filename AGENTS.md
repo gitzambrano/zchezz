@@ -108,3 +108,6 @@
 - Keep generated reports and environments under the ignored `artifacts/`.
 - Preserve frozen snapshots and active experiments during cleanup.
 
+## Local environment
+
+Machine-specific paths, accounts and vaults live in `AGENTS.local.md`, which Git ignores. Read it when present. Never copy those details into tracked files.
