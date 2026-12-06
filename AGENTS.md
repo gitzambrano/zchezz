@@ -52,7 +52,6 @@
 - Create it from the installed engine weights when no PyTorch checkpoint exists. After each successful run, refresh it atomically from the newest completed checkpoint.
 - Reject an architecture mismatch before loading weights.
 - Keep installed weights and the importer sufficient to rebuild a resumable checkpoint.
-- Do not commit transient optimizer checkpoints unless the user asks for tracked training artifacts.
 
 ## Builds and flags
 
