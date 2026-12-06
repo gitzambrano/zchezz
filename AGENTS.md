@@ -90,7 +90,7 @@
 - Comments are technical, current and conditional: state what must be true and what a caller may rely on. Every module has a docstring and every non-trivial function states its contract.
 - Historical source comments may keep the version they document. Current `v335`/`v510` comments do not present an older family as active.
 - `AGENTS.md` holds no project history, migration narrative or reason for a past design change.
-- `CLAUDE.md` and `AGENTS.md` have identical bodies; only the first title line differs.
+- `CLAUDE.md` only points to `AGENTS.md`; edit `AGENTS.md`.
 - Update comments, tests and docs when a public contract changes.
 - Use repository-relative paths in tracked configuration.
 
