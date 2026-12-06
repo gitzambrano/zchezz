@@ -31,7 +31,7 @@ new runner for one match or one round.
 | Label with a teacher (Stockfish) | `train/teacher.py` | Methods and plugins by argument; see `train/teaching/README.md`. |
 | Export teacher labels for the trainers | `train/teaching/export_eval_bin.py` | Train on the result with `k=0`. |
 | Audit labels before training | `train/labeling/audit_datasets.py` | Must exit 0 before any training run. |
-| Refresh dataset manifests | `train/labeling/manifest.py --generate` | Then update [dataset-catalog.md](dataset-catalog.md). |
+| Refresh dataset manifests | `train/labeling/manifest.py --generate` | Then update the local `data/CATALOG.md`. |
 
 ## Train and export
 

@@ -15,13 +15,13 @@ python train/run.py --profile v605 --source "kind=parquet,path=data/example,lam=
 ```
 
 The default profile is v335. Training requires explicit sources. Repeat `--source`
-for each input. Pick inputs from the [dataset catalog](dataset-catalog.md), verify
+for each input. Pick inputs from the local catalog `data/CATALOG.md`, verify
 the allowlist and complete the [audit](datasets.md) before you start.
 
 Each run writes `checkpoints/<profile>/runs/<UTC>.json` and, on success,
 `checkpoints/<profile>/latest.training.json`. The record lists every input file
 with its SHA-256, the Git commit and the checkpoint produced. Add the dataset
-names to the catalog when the checkpoint becomes a release.
+names to `data/CATALOG.md` when the checkpoint becomes a release.
 
 ## v335 / v334 / v332 / v331 / v328 NNU3 family
 

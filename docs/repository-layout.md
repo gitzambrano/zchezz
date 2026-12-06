@@ -30,7 +30,7 @@ utils/cliconf.py         small optional-override helper
 utils/uci_score.py       UCI score parsing; converts every engine's score to White-relative
 data/                   local datasets and manifests (ignored)
 private/                local operator records (ignored)
-docs/dataset-catalog.md  every dataset: origin, evaluator, size, engine that used it, future use
+data/CATALOG.md          local dataset catalog: origin, evaluator, engine that used it, future use (ignored)
 docs/scripts.md          canonical script for each task
 train/training_record.py lineage record written by train/run.py (checkpoints/<profile>/runs/)
 data/_quarantine/        withheld files, created on demand; directories that start with `_` are never read (see docs/datasets.md)

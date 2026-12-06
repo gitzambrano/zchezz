@@ -1,9 +1,8 @@
 # Dataset formats and validation
 
-The public tools define file formats and audit rules. The
-[dataset catalog](dataset-catalog.md) lists every dataset, its origin, which
-engine it trained, and whether it may be used again. Storage locations and
-account details stay in private operator records.
+The public tools define file formats and audit rules. Dataset names, origins,
+training lineage and storage locations stay local: the operator catalog is
+`data/CATALOG.md`, which Git ignores.
 
 ## Score conventions
 

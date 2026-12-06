@@ -110,8 +110,8 @@
 
 ## Dataset records
 
-- Keep `docs/dataset-catalog.md` current: every dataset's name, origin, evaluator, budget, size, which engine it trained, and whether it may be used again. Update it when you add a dataset or train a release.
-- Keep storage locators (local paths, Drive IDs, links), account emails and credentials out of Git, in private operator configuration.
+- Keep dataset names, training and teaching metadata, recipes and storage locators out of Git. The local catalog `data/CATALOG.md` (ignored) lists every dataset's origin, evaluator, budget, size, the engine it trained and whether it may be used again. Update it when you add a dataset or train a release.
+- Keep account emails and credentials in private operator configuration.
 - Train only through `train/run.py`. It writes `checkpoints/<profile>/runs/<UTC>.json` and `latest.training.json` with every input file's SHA-256; keep these records with the checkpoint.
 - Use a hash-pinned allowlist for training. Verify file identity, target compatibility, and split lineage before training.
 - Audit approved files and dataset aggregates. Include Black-to-move checks. Withhold files with unknown or invalid provenance.

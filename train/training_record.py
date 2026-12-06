@@ -10,7 +10,7 @@ record to `checkpoints/<profile>/latest.training.json`, next to `latest.pt`.
 
 The record answers "which data trained this checkpoint" without reading the
 checkpoint. `checkpoints/` is ignored by Git, so records stay with the private
-checkpoint archive. Dataset names are public in `docs/dataset-catalog.md`.
+checkpoint archive. The local dataset catalog is `data/CATALOG.md`.
 """
 from __future__ import annotations
 
