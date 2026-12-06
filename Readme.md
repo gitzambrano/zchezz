@@ -256,3 +256,9 @@ All seven accounts use private local identity configuration. Source organization
 and privacy checks are available through `tools/audit_repository.py` and
 `python -m colab.privacy_check`.
 
+## Drive organization and retention
+
+- Local: source, metadata, manifests, provenance, reproducible tools, and active runtime weights/dependencies only. Historical raw datasets, inactive checkpoints and worker snapshots belong in the secondary Drive.
+- Drive: `private_source_032/`, `private_source_020/`, `private_source_033/`, `private_source_025/`. Preserve source-relative paths and immutable snapshots; keep locator details private.
+- Retire a local historical file only after matching its current SHA-256 to verified destination evidence and checking dependencies. Archive presence does not imply training eligibility; use the frozen allowlist and semantic audit.
+<!-- /drive-retention-policy -->
