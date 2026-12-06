@@ -65,7 +65,7 @@
 ## Tests
 
 - Bare native builds use `ENGINE=v335`. `ENGINE=v510` and `ENGINE=v605` each build independently without changing the default marker. `ENGINE=v328` and `ENGINE=v327` stay available for frozen comparisons.
-- Run the deterministic local tests before you call a change complete: perft, UCI smoke, NNUE artifact validation, C invariants and Python contract tests, when their dependencies exist.
+- Run the deterministic local tests that cover the change before you call it complete: perft, UCI smoke, NNUE artifact validation, C invariants and Python contract tests, when their dependencies exist.
 - Test `v335`, `v510` and `v605` for changes to build, UCI, dataset, training, checkpoint or profile infrastructure. Test `v327` when a change claims backward compatibility.
 - A skipped test is missing evidence, not a pass.
 - Keep test evidence under `artifacts/`. A test must not overwrite source files.
