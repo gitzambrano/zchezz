@@ -76,7 +76,6 @@ Este documento consolida o histórico de todas as rodadas experimentais de redes
 
 ## Rodada 4b: Escalonamento para 2 Milhões de Posições e Calibração de Margens
 - **Período:** Outubro/2026
-- **Treinamento:** Acumulação streaming out-of-core sobre 2.000.000 de posições (`private_source_063` + `private_source_053`).
 - **Fidelidade da Rede Auxiliar:** **99.17% de correlação** com a rede neural NNU3 completa em 20.000 posições de teste inéditas.
 - **Resultados de Torneio (800 jogos vs v334 @ 100ms):**
   - 🥇 **`exp16_dual_nnue_tuned_margins`**: **+56.1 ± 37.1 Elo** (116.0 / 200, 58.0%, **75 Vitórias, 82 Empates, 43 Derrotas, +32 vitórias líquidas**). Depth: 16.1 vs 15.6 (+0.5 plies).
@@ -130,9 +129,8 @@ Este documento consolida o histórico de todas as rodadas experimentais de redes
 
 ---
 
-## Rodada 8: Recozimento da Cabeça Dual-NNUE (3M Posições Stockfish)
+## Rodada 8: Recozimento da Cabeça Dual-NNUE
 - **Período:** Outubro/2026
-- **Configuração:** Fine-tuning com *Cosine Annealing* ($10^{-4} \to 10^{-6}$) ao longo de 192 arquivos parquet de dados Stockfish em `data/` (3.005.000 posições).
 - **Resultados de Torneio (200 jogos @ 100ms vs `v335_release` inicial):**
   - 🥇 **`cand_annealed_head`**: **+31.4 ± 34.7 Elo** (109.0 / 200 = 54.5%, **61 Vitórias, 96 Empates, 43 Derrotas, +18 vitórias líquidas!**).
   - Profundidade média: **16.7 plies** vs 16.6 plies.
@@ -165,7 +163,7 @@ Este documento consolida o histórico de todas as rodadas experimentais de redes
 
 ## Rodada 12: Exploração do Dual-NNUE na Linha 6xx (NNU5 - 512 Neurônios)
 - **Período:** Outubro/2026
-- **Treinamento:** Head linear de 512 neurônios treinado em 1.000.000 posições de Stockfish com MAE recorde de **140.6 cp** ($r = 0.7566$).
+- **Treinamento:** Head linear de 512 neurônios com MAE recorde de **140.6 cp** ($r = 0.7566$).
 - **Candidato `v605_dual`:**
   - vs `v604_baseline` (100 jogos @ 100ms): **+3.5 ± 54.1 Elo** (50.5%).
   - vs `v335_release` (100 jogos @ 100ms): **-354.5 ± 91.2 Elo** (11.5%).
@@ -173,15 +171,15 @@ Este documento consolida o histórico de todas as rodadas experimentais de redes
 
 ---
 
-## Rodada 13: Fine-Tuning da Rede Primária NNU3 (426 KB) no Stockfish Corpus
+## Rodada 13: Fine-Tuning da Rede Primária NNU3 (426 KB)
 - **Período:** Outubro/2026
 - **Treinamento GPU (RTX 4050 Laptop via CUDA):**
-  - 5 épocas com Cosine Annealing ($3 \cdot 10^{-5} \to 1 \cdot 10^{-7}$) sobre 2.500.000 posições.
+  - 5 épocas com Cosine Annealing ($3 \cdot 10^{-5} \to 1 \cdot 10^{-7}$).
   - Val MAE caiu de **232.5 cp para 215.2 cp** (-17.3 cp em toda a rede primária).
   - Head auxiliar calibrado com MAE recorde de **119.5 cp** ($r = 0.7770$).
 - **Resultado em Jogo (`cand_v336` vs `v335_release` - 200 jogos @ 100ms):**
   - **Placar:** 94.0 / 200 (47.0%) $\to$ **-20.9 ± 38.2 Elo** (57 V, 74 E, 69 D).
-- **Conclusão:** Treinar a rede primária puramente em avaliações estáticas de Stockfish gera desvio de distribuição (*distribution shift*) em relação às posições reais da árvore de busca do Zchezz. A rede `v335` original (calibrada via self-play balanceado) permanece como a avaliação de jogo mais forte e resiliente.
+- **Conclusão:** Treinar a rede primária puramente em avaliações estáticas de Stockfish gera desvio de distribuição (*distribution shift*) em relação às posições reais da árvore de busca do Zchezz. A rede `v335` original permanece como a avaliação de jogo mais forte e resiliente.
 
 ---
 
@@ -192,7 +190,7 @@ Este documento consolida o histórico de todas as rodadas experimentais de redes
   2. **Vetorização AVX2 do Refresh do Acumulador:** O recalculo de perspectiva em trocas de bucket foi vetorizado com _mm256_add_epi16 em passos de 16 elementos (8x mais rápido por ciclo de CPU).
   3. **Tabela de Transposição Compacta (sf32):** Migrada de os48 (24 bytes/entrada, 2.8M entradas em 64MB) para sf32 (clusters de 32 bytes alinhados à linha de cache, 3 slots de 10 bytes = 6.3M entradas em 64MB).
   4. **Geração de Lances em Estágios (Staged Move Generation):** Lances gerados sob demanda (TT -> capturas ordenadas por MVV-LVA/SEE -> lances calmos com LMP).
-  5. **Dual-NNUE Auxiliary Head:** Cabeça linear de 512 neurônios calibrada em 1M posições de Stockfish acelerando cortes rasos em Quiescence e nós não-PV.
+  5. **Dual-NNUE Auxiliary Head:** Cabeça linear de 512 neurônios calibrada acelerando cortes rasos em Quiescence e nós não-PV.
 - **Resultados em Jogo:**
   - 605_modern vs 604_baseline (100 jogos @ 100ms): **+17.4 ± 59.0 Elo** (40 V, 25 E, 35 D).
   - **Velocidade de Busca:** De 423.000 NPS para **661.989 NPS (+56.5% de ganho de nós por segundo)**.

@@ -54,7 +54,18 @@ def test_privacy_findings_never_include_the_private_value(tmp_path):
 
 def test_private_resource_and_notebook_ids_are_checked():
     data = {"resources": {"sample": "private-resource-value"}, "projects": {"example": {
-        "1": {"notebook_url": "https://colab.research.google.com/drive/NOTEBOOK_ID_PRIVATE"}}}}
+        "1": {"notebook_url": "https://colab.research.google.com/drive/" + "private-notebook-value"}}}}
     identifiers = private_identifiers(data)
     assert "private-resource-value" in identifiers
     assert "private-notebook-value" in identifiers
+
+
+def test_privacy_guard_detects_email_and_drive_link_without_local_config(tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "README.md").write_text(
+        "operator@" + "example.com\n" + "https://drive.google.com/" + "drive/folders/example-id",
+        encoding="utf-8",
+    )
+    assert scan(tmp_path, set()) == [
+        {"file": "README.md", "categories": ["email_address", "private_resource_link"]}
+    ]

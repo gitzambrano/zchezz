@@ -30,14 +30,8 @@ def monitored_paths(worker):
         paths.append(w_cfg["output_dir"])
     if w_cfg.get("drive_dir"):
         paths.append(w_cfg["drive_dir"])
-    if worker in (1, 2):
-        paths.append(f"/content/drive/MyDrive/zquoridor_data/private_source_068/worker_{worker}")
-    elif worker in (3, 4, 5):
-        paths.append(f"/content/drive/MyDrive/zquoridor_data/private_source_059/worker_{worker}")
-    elif worker in (6, 7):
+    if w_cfg.get("project") == "zchezz":
         paths.append("/content/zchezz_shards")
-        prof = w_cfg.get("profile", "v331" if worker == 6 else "v507")
-        paths.append(f"/content/drive/MyDrive/zchezz_data/selfplay_{prof}")
     return [p for p in dict.fromkeys(paths) if p]
 
 

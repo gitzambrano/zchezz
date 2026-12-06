@@ -1,22 +1,7 @@
 """
 train/labeling/merge_datasets.py — join two extractions of the SAME positions
 
-WHY
-───
-`data/` holds pairs of datasets that are the same position set extracted
-twice, each extraction keeping the half the other discarded. The measured
-case:
-
-    private_source_052   47,495,908 rows   fen, result          (no eval)
-    private_source_056    47,495,907 rows   fen, cp, wdl         (no result)
-
-Looking 3,000 FENs from the first up in the ENTIRE second finds 3000/3000 =
-100.0%. They are the same human positions. Joining them on `fen` yields
-`cp` + `result` together — which is what `lambda` needs to do anything at
-all (it blends the two, so it is inert when a dataset has only one).
-
-This nearly doubles the lambda-active corpus, 50.7M -> 98.2M rows, without
-running an engine over anything.
+Join positions by FEN to combine evaluations and game outcomes.
 
 HOW THE JOIN IS DONE, and why not a dict
 ────────────────────────────────────────
@@ -68,16 +53,7 @@ DATA_DIR = "data"
 #   out    : output folder name
 #   keep   : columns to write, in order. `wdl` is deliberately excluded — it
 #            is derivable from cp and the trainer recomputes it.
-JOBS = [
-    {
-        "name":    "private_source_080",
-        "key":     "private_source_052",     # fen, result
-        "key_col": "result",
-        "base":    "private_source_056",      # fen, cp, wdl
-        "out":     "private_source_026",      # -> fen, cp, result
-        "keep":    ["fen", "cp", "result"],
-    },
-]
+JOBS = []
 
 ROWS_PER_OUT_FILE = 2_000_000   # rows per output parquet shard
 READ_BATCH        = 200_000     # streaming batch size for the base side

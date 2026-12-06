@@ -145,14 +145,23 @@ def process_shard(args: tuple) -> tuple[int, int, str]:
 
 
 def main():
-    """Process every `.bin` shard of data/private_source_074 and data/private_source_075 with a process pool into
-    data/private_source_037, and print progress and totals.
-    """
-    out_dir = str(ROOT / "data" / "private_source_037")
-    os.makedirs(out_dir, exist_ok=True)
+    """Process the selected shards and write one output file per shard."""
+    import argparse
 
-    all_bins = sorted(glob.glob(str(ROOT / "data" / "private_source_074" / "*.bin")))
-    all_bins += sorted(glob.glob(str(ROOT / "data" / "private_source_075" / "*.bin")))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", action="append", default=[], help="Input shard glob. Repeat for multiple sources.")
+    parser.add_argument("--output", default=str(ROOT / "data" / "lookahead"))
+    parser.add_argument("--show-config", action="store_true")
+    args = parser.parse_args()
+    if args.show_config:
+        print(f"Input globs: {args.input}\nOutput directory: {args.output}")
+        return
+    all_bins = sorted({path for pattern in args.input for path in glob.glob(pattern)})
+    if not all_bins:
+        print("Supply input shard globs that match files.")
+        return
+    out_dir = args.output
+    os.makedirs(out_dir, exist_ok=True)
 
     print(f"Total .bin shards to process: {len(all_bins)}")
     print(f"Output directory: {out_dir}")

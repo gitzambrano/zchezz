@@ -405,7 +405,7 @@ def connect_runtime_if_needed(page: Any) -> bool:
 def get_notebook_dom_state(page: Any, target_keywords: Optional[List[str]] = None) -> Dict[str, Any]:
     """Inspect the Colab notebook DOM and extract runtime and cell execution state."""
     if target_keywords is None:
-        target_keywords = ["Remessa 2", "run_selfplay_colab.sh", "sp_v", "zchezz", "selfplay"]
+        target_keywords = ["run_selfplay_colab.sh", "sp_v", "zchezz", "selfplay"]
 
     return page.evaluate("""(keywords) => {
         const curUrl = window.location.href || '';
@@ -573,7 +573,7 @@ def trigger_cell_execution(
                 w = WORKERS.get(worker_or_id, {})
             except Exception:
                 w = {}
-            drive_dir = w.get("drive_dir", "/content/drive/MyDrive/zquoridor_data/private_source_036")
+            drive_dir = w.get("drive_dir", "")
             positions = w.get("positions", "")
             extra_args = w.get("extra_args", "")
             cmd_args = f"--positions {positions}" if positions else ""
@@ -592,7 +592,7 @@ def trigger_cell_execution(
         if isinstance(worker_or_id, dict) and "target_keywords" in worker_or_id:
             target_keywords = list(worker_or_id["target_keywords"])
         else:
-            target_keywords = ["run_colab_worker.py", "private_source_035", "private_source_079", "zquoridor", "Remessa 2", "zchezz"]
+            target_keywords = ["run_colab_worker.py", "zquoridor", "zchezz"]
 
     if "zchezz" not in target_keywords:
         target_keywords.append("zchezz")

@@ -3,7 +3,7 @@
 - Use `cli/` for terminal operations. Use `playwright/` for browser operations.
 - Read `README.md` before a launch or a recovery action.
 - Use `config.WORKERS` as the registry for all seven accounts.
-- Keep credentials, cookies, logs, datasets, and checkpoints outside Git.
+- Keep credentials, cookies, logs, datasets, recipes, and checkpoints outside Git.
 - Use the read-only `monitor` entry point for a request to inspect or monitor.
 - Select `watchdog_workers` or CLI `--recover` explicitly for recovery actions.
 - Preserve active jobs during account authentication and status inspection.

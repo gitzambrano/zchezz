@@ -424,7 +424,7 @@ class MultiShardSelfplay:
     """Lazy, memmap-backed concatenation of many `.bin` shards.
 
     Usage:
-        ds = MultiShardSelfplay.from_glob("C:/nnue_checkpoints/selfplay/gen5/*.bin")
+        ds = MultiShardSelfplay.from_glob("data/input/*.bin")
         len(ds)                       # total records across all shards
         ds[1234]                      # single structured record (materializes 1 row)
         ds.get_batch(idx_array)       # structured array of len(idx_array) rows,

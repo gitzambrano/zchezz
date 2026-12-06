@@ -38,12 +38,7 @@ sys.path.insert(0, str(ROOT / "train"))
 from engine_profiles import DEFAULT_PROFILE, profile  # noqa: E402
 
 # Editable defaults (bare run).
-DEFAULT_DATASETS = [
-    "data/private_source_026",
-    "data/private_source_018",
-    "data/private_source_002",
-    "data/private_source_004",
-]
+DEFAULT_DATASETS = []
 DEFAULT_POSITIONS = 1_000_000
 DEFAULT_VALIDATION = 20_000
 DEFAULT_ALPHA = 200.0
@@ -273,7 +268,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--profile", default=DEFAULT_PROFILE)
     ap.add_argument("--dataset", action="append", default=None,
-                    help="parquet dataset directory (repeatable); default: Stockfish-labelled corpus")
+                    help="parquet dataset directory (repeatable); supply approved input directories")
     ap.add_argument("--positions", type=int, default=DEFAULT_POSITIONS)
     ap.add_argument("--validation", type=int, default=DEFAULT_VALIDATION)
     ap.add_argument("--alpha", type=float, default=DEFAULT_ALPHA, help="ridge regularization")
@@ -306,6 +301,9 @@ def main() -> int:
     if fmt not in HEAD_DIMS:
         print(f"Error: {prof.name} uses {fmt}, which has no fast head. Supported: {', '.join(HEAD_DIMS)}.")
         return 2
+    if not datasets:
+        print("Supply approved Parquet directories with --dataset.")
+        return 1
     present = [d for d in datasets if d.is_dir() and any(d.glob("*.parquet"))]
     missing = [d for d in datasets if d not in present]
     if missing:

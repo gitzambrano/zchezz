@@ -1,9 +1,8 @@
 # Data & training artifacts
-/data/*
-!/data/Data.md
-!/data/*/
-/data/*/*
-!/data/*/manifest.json
+/data/
+/private/
+*.local.md
+*.local.json
 checkpoints/
 train/logs/
 

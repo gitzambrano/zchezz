@@ -24,11 +24,12 @@ experiments/run_experiment.py  canonical experiment runner (specs -> artifacts/e
 experiments/specs/       declarative experiment specs (one JSON per experiment or suite)
 experiments/patches/     candidate source patches applied to a base profile by specs
 tools/                   repository checks, build verification, and publishing tools
-tools/historical/        archived migration scripts, legacy campaigns, training variants, and the v402 checkpoint rebuilder
+tools/historical/        archived migration scripts, legacy campaigns, training variants, and checkpoint rebuild tools
 utils/engine_profiles.py canonical profile + Stockfish resolution
 utils/cliconf.py         small optional-override helper
 utils/uci_score.py       UCI score parsing; converts every engine's score to White-relative
-data/<dataset>/manifest.json  tracked dataset provenance (data files are ignored)
+data/                   local datasets and manifests (ignored)
+private/                local operator records and training recipes (ignored)
 data/_quarantine/        withheld files, created on demand; directories that start with `_` are never read (see docs/datasets.md)
 train/labeling/audit_datasets.py  read-only label audit of every dataset file
 artifacts/data_audit/    audit reports

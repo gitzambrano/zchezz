@@ -1,9 +1,7 @@
 """Dataset manifests: machine-readable provenance for every ``data/<dataset>/``.
 
-Each dataset directory carries ``manifest.json`` (schema version 2). The
-manifests are tracked in git even though the data files are not, so the
-provenance record survives the loss of the data. ``docs/datasets.md`` renders
-its catalog table from them (``--catalog``) and a test keeps the two in sync.
+Each dataset directory carries ``manifest.json`` (schema version 2). Keep the
+manifests outside Git. Use ``--catalog`` to write a local catalog.
 
 Field groups and how they are filled:
 
@@ -26,8 +24,7 @@ configuration when the tool supplied it.
 All scores are White-relative (``point_of_view == "white_relative"``).
 
 Bare run: report manifest status for ``data/`` without writing. ``--generate``
-refreshes manifests; ``--catalog`` rewrites the generated table in
-``docs/datasets.md``.
+refreshes manifests. ``--catalog`` writes ``artifacts/dataset_catalog.md``.
 """
 from __future__ import annotations
 
@@ -49,9 +46,7 @@ MEASURED_FIELDS = ("format", "files_count", "positions_count", "size_bytes", "co
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = ROOT / "data"
-CATALOG_DOC = ROOT / "docs" / "datasets.md"
-CATALOG_BEGIN = "<!-- BEGIN GENERATED CATALOG (python train/labeling/manifest.py --catalog) -->"
-CATALOG_END = "<!-- END GENERATED CATALOG -->"
+CATALOG_DOC = ROOT / "artifacts" / "dataset_catalog.md"
 
 
 # ── measurement ──────────────────────────────────────────────────────────────
@@ -336,24 +331,13 @@ def render_catalog(manifests: List[Dict[str, Any]]) -> str:
 
 
 def update_catalog_doc(manifests: List[Dict[str, Any]], doc: Path = CATALOG_DOC) -> bool:
-    """Replace the generated catalog block of `doc` with the current catalog. Return True when the file
-    changed; raise ValueError when the block markers are missing.
-    """
-    text = doc.read_text(encoding="utf-8")
-    if CATALOG_BEGIN not in text or CATALOG_END not in text:
-        raise ValueError(f"{doc} lacks the generated-catalog markers")
-    head, rest = text.split(CATALOG_BEGIN, 1)
-    _, tail = rest.split(CATALOG_END, 1)
-    new = f"{head}{CATALOG_BEGIN}\n{render_catalog(manifests)}\n{CATALOG_END}{tail}"
-    if new != text:
-        doc.write_text(new, encoding="utf-8")
-        return True
-    return False
-
-
-def catalog_in_doc(doc: Path = CATALOG_DOC) -> str:
-    text = doc.read_text(encoding="utf-8")
-    return text.split(CATALOG_BEGIN, 1)[1].split(CATALOG_END, 1)[0].strip()
+    """Write the local catalog. Return True when the content changes."""
+    content = "# Dataset catalog\n\n" + render_catalog(manifests) + "\n"
+    if doc.is_file() and doc.read_text(encoding="utf-8") == content:
+        return False
+    doc.parent.mkdir(parents=True, exist_ok=True)
+    doc.write_text(content, encoding="utf-8")
+    return True
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
@@ -361,8 +345,8 @@ def catalog_in_doc(doc: Path = CATALOG_DOC) -> str:
 def main() -> int:
     """Run the manifest tool and return 0.
 
-    `--generate` refreshes every `manifest.json`, `--catalog` rewrites the catalog block of
-    docs/datasets.md, and with neither flag it prints a read-only status of each manifest.
+    `--generate` refreshes every `manifest.json`, `--catalog` writes the local catalog to
+    artifacts/dataset_catalog.md, and with neither flag it prints a read-only status of each manifest.
     `--show-config` prints the settings and exits.
     """
     import argparse
@@ -370,7 +354,7 @@ def main() -> int:
     ap.add_argument("--data-root", type=Path, default=DATA_ROOT)
     ap.add_argument("--show-config", action="store_true", help="print configuration and exit")
     ap.add_argument("--generate", action="store_true", help="refresh manifest.json in every dataset directory")
-    ap.add_argument("--catalog", action="store_true", help="re-render the table in docs/datasets.md")
+    ap.add_argument("--catalog", action="store_true", help="write the catalog under artifacts/")
     args = ap.parse_args()
 
     if args.show_config:
@@ -391,7 +375,7 @@ def main() -> int:
             state = ("missing" if not m else f"schema v{m.get('schema_version')}"
                      if m.get("schema_version") != SCHEMA_VERSION else "ok")
             print(f"  {d.name:<56} {state}")
-        print("Read-only status. Use --generate to refresh manifests, --catalog to refresh docs/datasets.md.")
+        print("Read-only status. Use --generate to refresh manifests, --catalog to write the local catalog.")
     return 0
 
 

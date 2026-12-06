@@ -190,7 +190,7 @@ def run_watchdog_inner(cfg: Dict[str, Any], artifacts_path: Path, worker_ids: Li
                             continue
 
                     page = sess["page"]
-                    keywords = w.get("target_keywords", ["run_colab_worker.py", "private_source_035", "private_source_079", "zquoridor"])
+                    keywords = w.get("target_keywords", ["run_colab_worker.py", "zquoridor"])
 
                     try:
                         # Handle OAuth consent or close extraneous background popups

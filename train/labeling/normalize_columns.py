@@ -10,19 +10,7 @@ Rule 10 defines exactly three names, and `wdl` is a PURE FUNCTION of `cp`:
     cp      evaluation in centipawns, white-relative
     wdl     sigmoid(cp / 320)                   <- derivable, never independent
 
-Storing `cp` and `wdl` side by side is therefore redundant, and redundancy
-rots. It measurably HAD rotted:
-
-  * `private_source_026` collapsed duplicate FENs by averaging
-    `cp` and `wdl` INDEPENDENTLY. Because mean(sigmoid(x)) != sigmoid(mean(x)),
-    13.8% of its rows carry a `wdl` that cannot be reproduced from its own
-    `cp`. The stored `wdl` is a mean-of-sigmoids; nothing downstream can know
-    that.
-  * The same averaging turned 0.3% of its `result` values into empirical win
-    RATES (2/3, 5/6, 3/8, ...) rather than outcomes. That is a fourth
-    quantity the vocabulary does not have.
-  * `private_source_043` holds `wdl` with NO `cp` at all — the one case
-    where `wdl` is not redundant but is still off-convention.
+The trainer derives `wdl` from `cp`.
 
 THE RULE THIS SCRIPT ENFORCES
 ─────────────────────────────
@@ -44,9 +32,7 @@ RESHARDING
 A second, independent defect this script also repairs: a dataset stored as
 ONE enormous parquet cannot be sampled. train_nnue.py's `pct_mode='shards'`
 drops whole FILES, and its "never starve a source" guard keeps the single
-file no matter how small `pct` is — so a 40.1M-row one-file dataset at
-pct=0.02 silently trains on 40.1M rows per epoch instead of 800k, 50x its
-intended weight in the mix. The per-file encode cache also tries to build
+file no matter how small `pct` is — so a one-file dataset uses its entire shard. The per-file encode cache also tries to build
 that whole file into one tensor (~5-8 GB) and torch.save it.
 
 So any input file longer than MAX_ROWS_PER_FILE is split into parts of
@@ -64,7 +50,7 @@ place of good data.
 
 Usage:
     python train/labeling/normalize_columns.py     # dry run: report only
-    (set DRY_RUN = False, re-run to apply)
+    Use --only DATASET --no-dry-run to apply changes.
 """
 from __future__ import annotations
 
@@ -78,7 +64,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 # ═══════════════════════════════ CONFIGURATION ═══════════════════════════════
-DRY_RUN = False             # True = analyse and report only, write nothing
+DRY_RUN = True             # True = analyse and report only, write nothing
 DRY_RUN_MAX_FILES = 8       # in a dry run, actually read at most this many files
                             # per dataset. A full dry pass over 173M rows costs
                             # ~45 min and buys nothing: the PLAN (which columns
@@ -87,7 +73,7 @@ DRY_RUN_MAX_FILES = 8       # in a dry run, actually read at most this many file
                             # to force a full, exhaustive dry pass.
 DATA_DIR = "data"           # root holding one folder per dataset
 
-ONLY = ['private_source_034', 'private_source_017', 'private_source_018', 'private_source_038', 'private_source_049', 'private_source_043', 'private_source_002', 'private_source_001', 'private_source_010', 'private_source_011', 'private_source_007', 'private_source_008', 'private_source_009', 'private_source_027', 'private_source_028', 'private_source_029', 'private_source_015', 'private_source_003', 'private_source_004', 'private_source_005', 'private_source_006']                   # [] = every dataset folder; else a list of folder
+ONLY = []                # Select dataset directories with --only.
                             # names to restrict the run to
 
 CP_TO_WDL_T = 320.0         # sigmoid temperature. MUST match nnue.c's
@@ -157,7 +143,7 @@ def wdl_to_cp(wdl: np.ndarray) -> np.ndarray:
 
 # Legacy PGN result strings. CLAUDE.md rule 10 says `result` is written as a
 # NUMBER in new datasets and the PGN strings are only ACCEPTED when reading —
-# `private_source_021` still stores them as text, so this is
+# Accept text game results as well as numeric values. This is
 # where that legacy form is converted once and for all.
 _RESULT_STR = {"1-0": 1.0, "1/2-1/2": 0.5, "0-1": 0.0,
                "1": 1.0, "1/2": 0.5, "0": 0.0,
@@ -398,12 +384,18 @@ def run_folder(name: str) -> None:
 
 def main() -> int:
     print("DRY RUN — nothing will be written\n" if DRY_RUN else "WRITING\n")
+    if not DRY_RUN and not ONLY:
+        print("Select dataset directories with --only before you apply changes.")
+        return 1
+    if not os.path.isdir(DATA_DIR):
+        print(f"No dataset directory at {DATA_DIR}.")
+        return 0
     names = ONLY or sorted(d for d in os.listdir(DATA_DIR)
                            if os.path.isdir(os.path.join(DATA_DIR, d)))
     for n in names:
         run_folder(n)
     if DRY_RUN:
-        print("\nSet DRY_RUN = False to apply.")
+        print("\nUse --only DATASET --no-dry-run to apply changes.")
     return 0
 
 

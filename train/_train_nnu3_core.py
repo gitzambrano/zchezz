@@ -98,7 +98,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--source", action="append", type=_parse_source, dest="sources", default=[],
                    metavar="kind=parquet|bin,path=...,pct=1,mode=sample-rows,lam=0,k=1",
-                   help="Repeat to override the shared DATASETS/BIN_DATASETS catalog.")
+                   help="Repeat for each approved training input.")
     p.add_argument("--ckpt-dir", default=CKPT_DIR)
     p.add_argument("--checkpoint-source", "--resume-from", default="auto",
                    help="auto/new/path-to-file/path-to-dir; incompatible NNU4 checkpoints are rejected")
@@ -476,12 +476,12 @@ def main() -> None:
         self_test()
         return
 
-    sources = args.sources or infra.sources_from_config()
+    sources = args.sources
     if args.list_sources:
         _print_sources(sources)
         return
     if not sources:
-        raise SystemExit("no active sources: enable shared DATASETS/BIN_DATASETS or pass --source")
+        raise SystemExit("Pass --source for each approved training input.")
 
     random.seed(args.seed)
     np.random.seed(args.seed)

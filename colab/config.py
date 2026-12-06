@@ -131,11 +131,6 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_1',
         "cdp_port": 9001,
         "job_label": "Wall Drops v4.10 (Medium Mazes: 3-8 walls) [Target: 1,000,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/private_source_068/worker_1",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/private_source_068/worker_1",
-        "cli_command": "python -u tools/generate_wall_drops.py --count 1000000 --min-walls 3 --max-walls 8 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/private_source_068/worker_1 --seed 1000001",
-        "target_keywords": ["generate_wall_drops.py", "private_source_068", "zquoridor", "Medium Mazes"],
-        "target_shard_prefix": "wd_w1_",
         "bootloader_template": ZQUORIDOR_BOOTLOADER_TEMPLATE,
     },
     2: {
@@ -147,11 +142,6 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_2',
         "cdp_port": 9002,
         "job_label": "Wall Drops v4.10 (Extreme Mazes: 8-14 walls) [Target: 1,000,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/private_source_068/worker_2",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/private_source_068/worker_2",
-        "cli_command": "python -u tools/generate_wall_drops.py --count 1000000 --min-walls 8 --max-walls 14 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/private_source_068/worker_2 --seed 2000002",
-        "target_keywords": ["generate_wall_drops.py", "private_source_068", "zquoridor", "Extreme Mazes"],
-        "target_shard_prefix": "wd_w2_",
         "bootloader_template": ZQUORIDOR_BOOTLOADER_TEMPLATE,
     },
     3: {
@@ -163,11 +153,6 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_3',
         "cdp_port": 9003,
         "job_label": "Gumbel AlphaZero Sequential Halving v4.10 (Top-K=8, 15ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/private_source_059/worker_3",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/private_source_059/worker_3",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/private_source_059/worker_3 --seed 3000003",
-        "target_keywords": ["generate_gumbel_sims.py", "private_source_059", "zquoridor", "Sequential Halving"],
-        "target_shard_prefix": "gs_w3_",
         "bootloader_template": ZQUORIDOR_BOOTLOADER_TEMPLATE,
     },
     4: {
@@ -179,11 +164,6 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_4',
         "cdp_port": 9004,
         "job_label": "Gumbel AlphaZero Sequential Halving v4.10 (Top-K=8, 15ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/private_source_059/worker_4",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/private_source_059/worker_4",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/private_source_059/worker_4 --seed 4000004",
-        "target_keywords": ["generate_gumbel_sims.py", "private_source_059", "zquoridor", "Sequential Halving"],
-        "target_shard_prefix": "gs_w4_",
         "bootloader_template": ZQUORIDOR_BOOTLOADER_TEMPLATE,
     },
     5: {
@@ -195,11 +175,6 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_5',
         "cdp_port": 9005,
         "job_label": "Gumbel Deep Planning v4.10 (Top-K=16, 20ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/private_source_059/worker_5",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/private_source_059/worker_5",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 16 --c-scale 2.5 --move-time-ms 20 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/private_source_059/worker_5 --seed 5000005",
-        "target_keywords": ["generate_gumbel_sims.py", "private_source_059", "zquoridor", "Deep Planning"],
-        "target_shard_prefix": "gs_w5_",
         "bootloader_template": ZQUORIDOR_BOOTLOADER_TEMPLATE,
     },
 }
@@ -216,10 +191,6 @@ WORKERS.update({
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_6',
         "cdp_port": 9331,
         "job_label": "Zchezz v331 Selfplay [Target: 50,000,000]",
-        "output_dir": "/content/drive/MyDrive/zchezz_data/private_source_074",
-        "drive_dir": "/content/drive/MyDrive/zchezz_data/private_source_074",
-        "target_keywords": ["Remessa 2", "private_source_083", "zchezz", "run_selfplay_colab.sh"],
-        "target_shard_prefix": "sp_v331_",
         "bootloader_template": BOOTLOADER_TEMPLATE,
     },
     7: {
@@ -233,10 +204,6 @@ WORKERS.update({
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_7',
         "cdp_port": 9507,
         "job_label": "Zchezz v507 Selfplay [Target: 60,000,000]",
-        "output_dir": "/content/drive/MyDrive/zchezz_data/private_source_075",
-        "drive_dir": "/content/drive/MyDrive/zchezz_data/private_source_075",
-        "target_keywords": ["Remessa 2", "private_source_084", "zchezz", "run_selfplay_colab.sh"],
-        "target_shard_prefix": "sp_v507_",
         "bootloader_template": V507_BOOTLOADER_TEMPLATE,
     },
 })
@@ -302,5 +269,6 @@ def get_all_worker_keys() -> List[int]:
 
 
 
-from colab.private import apply_accounts
+from colab.private import apply_accounts, apply_workloads
 apply_accounts(WORKERS, 'zchezz')
+apply_workloads(WORKERS)

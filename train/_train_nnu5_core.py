@@ -13,9 +13,7 @@ HOW TO RUN
     python train/train_nnue.py                # uses the CONFIGURATION block below
     python train/train_nnue.py --epochs 30    # every constant is also a flag
 
-Everything adjustable lives in the CONFIGURATION block and the DATASETS
-block below. A bare run does exactly what those blocks say; the flags only
-override them.
+Pass --source for each approved input.
 
 WHAT TO SET, IN THE ORDER THAT MATTERS
 ──────────────────────────────────────
@@ -24,9 +22,6 @@ WHAT TO SET, IN THE ORDER THAT MATTERS
   EPOCHS       matters more than it looks: the schedule is
                CosineAnnealingLR(T_max=EPOCHS), so this number also sets how
                fast the LR decays to eta_min.
-  DATASETS     one entry per dataset: `pct` (fraction used per epoch), `mode`
-               ('sample-rows' or 'sample-files'), `lam`
-               (how much game RESULT is blended into the target).
   BATCH_SIZE / WORKERS / DEVICE   throughput, not quality.
 
 DATA SOURCES
@@ -34,8 +29,7 @@ DATA SOURCES
   'parquet'  columns fen + cp and/or result. Most of data/ is this.
   'bin'      the native selfplay format (engine/c/tools/sample.h, read via
              memmap by dataset.py), labelled with wl_target(k).
-One run can mix both: each source is an entry in DATASETS / BIN_DATASETS,
-or a --source on the command line.
+Repeat --source to mix input formats.
 
 TRAIN / VALIDATION SPLIT
 ────────────────────────
@@ -89,9 +83,7 @@ multiprocessing uses 'spawn' and re-imports this module in every worker.
  * `wdl` is DERIVABLE from `cp`, so the two can rot apart. Whenever `cp`
    exists it wins and wdl is recomputed from it; a stored wdl is used only
    when cp is missing, and a disagreement is reported.
- * NEVER bake the blend into a dataset. lam is per-dataset, set in the
-   DATASETS block at the top of train/train_nnue.py, and is precisely the
-   knob you anneal across bootstrap generations.
+ * The trainer computes the blend for each source.
  * 320 is the same constant as nnue.c's `_nnL3B * 320.0f` output scale.
    Changing one without the others silently rescales everything.
 ════════════════════════════════════════════════════════════════════════
@@ -190,7 +182,7 @@ class SourceSpec:
     """
     kind: Literal["parquet", "bin"]
     path: str                      # parquet: dir/glob of *.parquet ; bin: glob of *.bin
-    target_col: str = "cp"         # parquet only: legacy hint, see the DATASETS block
+    target_col: str = "cp"         # parquet only: legacy column hint
     k: float = 1.0                 # bin only: wl_target() blend weight
     lam: float = 0.0               # parquet: lambda in target = lam*result + (1-lam)*sigmoid(cp/320)
     train_pct: float = 1.0         # fraction of this source's positions used per epoch
@@ -230,110 +222,6 @@ class SourceSpec:
 
 
 # ════════════════════════════════════════════════════════════════════════
-#  DATASETS — the training mix, editable HERE (CLAUDE.md rule 8)
-#
-#  HOW IT WORKS
-#    * Set `pct` to the fraction of that dataset used per epoch.
-#      pct = 0.0  DISABLES the dataset entirely (it is not even opened).
-#    * `mode` is 'sample-rows' or 'sample-files' — see SourceSpec.pct_mode.
-#    * `col`  is a LEGACY hint, kept only for logging and for the case of a
-#      dataset with neither `cp` nor `result`. Since
-#      train/labeling/normalize_columns.py made `cp` the single stored
-#      primitive (CLAUDE.md rule 10 — `wdl` is sigmoid(cp/320), so storing
-#      both lets them rot apart), every entry below is 'cp'. blend_target()
-#      keys off the columns ACTUALLY present, not off this field.
-#    * `lam`  is the TRAINING-TARGET BLEND for this dataset:
-#           target = lam * real_game_result + (1 - lam) * sigmoid(cp/320)
-#      lam = 0.0  trust the labelling engine's evaluation (dense, low noise,
-#                 but capped by what that engine knows).
-#      lam = 1.0  trust only the real game outcome (ground truth, but one
-#                 noisy bit smeared over every position of the game).
-#      DEFAULTS ARE 0.00 because that is what was ACTUALLY in use: the old
-#      `wdl` column these runs trained on is sigmoid(cp/320), i.e. pure
-#      evaluation. Raise lam deliberately, per dataset — it only has an
-#      effect where the dataset actually carries a `result` column (the
-#      *_sf / selfplay_* / endgame_* sets do; private_source_056,
-#      viriformat_* and the lichess-*wdl sets do NOT, and are reported).
-#    * `k`    is the wl_target blend for kind='bin' sources only.
-#    * Passing --source on the CLI OVERRIDES this whole block (so scripted
-#      runs and sweeps still work); with no --source, this block is used.
-
-# ════════════════════════════════════════════════════════════════════════
-DATA_DIR = "data"        # root holding one folder per dataset
-
-#    * `pct`  fraction of that dataset used per epoch. 0.0 DISABLES it
-#             entirely (it is not even opened), which is how you take a
-#             dataset out of the mix without deleting the line.
-#    * `mode` 'sample-rows' (keeps a fraction of ROWS, reads every file) or
-#             'sample-files' (keeps a fraction of FILES, never opens the
-#             rest — far cheaper on a many-shard dataset, slightly coarser).
-#    * `col`  legacy hint, used only for logging and for the case of a dataset
-#             with neither `cp` nor `result`. `cp` is the single stored
-#             primitive (CLAUDE.md rule 10), so every entry is 'cp'.
-#             blend_target() keys off the columns ACTUALLY present.
-#    * `lam`  target = lam*result + (1-lam)*sigmoid(cp/320). INERT unless the
-#             dataset has BOTH columns — see data/Data.md for which do.
-#
-# Viriformat (viriformat_*, 42.5M rows) is deliberately absent: data judged
-# low quality. Add it back only with a measured reason.
-DATASETS = [
-    # name                                                            pct   mode      col    lam
-    {"name": "private_source_018",               "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.00},   #  2.8M  human endgames / SF depth 14
-    {"name": "private_source_017",               "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.00},   #  262k  human endgames / SF depth 12
-    {"name": "private_source_034",                        "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.00},   #  1.5M  humans / SF 60k
-    {"name": "private_source_002",    "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.15},   #  2.7M  selfplay endgames / SF 500k
-    {"name": "private_source_051",                              "pct": 0.15, "mode": "sample-files", "col": "cp", "lam": 0.20},   # 17.5M  selfplay v507 (15% = 2.6M/epoch)
-    {"name": "private_source_037",                         "pct": 0.20, "mode": "sample-files", "col": "cp", "lam": 0.15},   # 11.7M  selfplay lookahead (20% = 2.3M/epoch)
-    {"name": "private_source_050",                              "pct": 0.50, "mode": "sample-files", "col": "cp", "lam": 0.15},   #  1.07M selfplay v331 (50% = 535k/epoch)
-    {"name": "private_source_004",       "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.00},   #  1.2M  generated endgames / SF
-    {"name": "private_source_003",       "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.00},   #  521k  generated endgames / SF
-    {"name": "private_source_021",                   "pct": 1.00, "mode": "sample-files", "col": "cp", "lam": 0.00},   #   34k  mixed / SF 1M
-]
-
-# Packed .bin selfplay sources (Appendix F.2/F.3). Same rules; `k` is the
-# wl_target blend (1.0 = pure game result, see dataset.py).
-#
-# READY-TO-CLICK AlphaZero-style sources (results-only, TD(1)): imported
-# from LCZ run private_source_085 by train/labeling/import_lc0.py, then quiet-filtered
-# to .bin by train/labeling/process_positions.py --filters quiet. The
-# records carry LC0's own search eval as eval_cp, so k can be lowered
-# later WITHOUT relabelling.
-#   smoke : 244k rows   (already built on this branch, 4 tars of 2026-08-20)
-#   big   : ~9M rows    (run `import_lc0.py --big --go` first — see its docstring)
-BIN_DATASETS = [
-    # {"path": "C:/nnue_checkpoints/selfplay/gen1/*.bin", "pct": 1.00, "k": 1.0, "name": "gen1"},
-    # {"path": "data/private_source_061/*.bin",   "pct": 1.00, "k": 1.0, "name": "private_source_067"},
-    # {"path": "data/private_source_072/*.bin",      "pct": 1.00, "k": 1.0, "name": "private_source_081"},
-]
-
-
-def sources_from_config() -> list[SourceSpec]:
-    """Build the --source list from the DATASETS/BIN_DATASETS blocks above.
-
-    Datasets with pct == 0.0 are skipped entirely — they are not opened,
-    so a disabled 145M-row dataset costs nothing. Missing directories are
-    reported and skipped rather than raising, so one stale entry in the
-    block does not block a run."""
-    out: list[SourceSpec] = []
-    for d in DATASETS:
-        if d.get("pct", 0.0) <= 0.0:
-            continue
-        path = os.path.join(DATA_DIR, d["name"])
-        if not os.path.isdir(path):
-            print(f"  [config] WARNING: dataset dir not found, skipping: {path}")
-            continue
-        out.append(SourceSpec(kind="parquet", path=path, target_col=d.get("col", "wdl"),
-                              train_pct=float(d["pct"]), pct_mode=d.get("mode", "sample-rows"),
-                              lam=float(d.get("lam", 0.0)),
-                              suffix=d.get("suffix", ".parquet"), name=d["name"]))
-    for d in BIN_DATASETS:
-        if d.get("pct", 0.0) <= 0.0:
-            continue
-        out.append(SourceSpec(kind="bin", path=d["path"], k=float(d.get("k", 1.0)),
-                              train_pct=float(d["pct"]), name=d.get("name", "")))
-    return out
-
-
 def _parse_kv_spec(spec: str) -> dict[str, str]:
     """Parse a 'key=val,key=val,...' CLI token into a dict of strings."""
     out: dict[str, str] = {}
@@ -383,8 +271,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--source", action="append", type=_source_from_string, dest="sources", default=[],
         metavar="kind=parquet|bin,path=...,[target_col=wdl|cp],[k=1.0],[train_pct=1.0],[val_frac=0.02],[name=...]",
         help="One data source. Repeat --source for each dataset to mix. "
-             "Example: --source kind=parquet,path=C:/nnue_checkpoints/data/private_source_073,target_col=wdl,train_pct=0.5 "
-             "--source kind=bin,path=C:/nnue_checkpoints/selfplay/gen1/*.bin,k=1.0",
+             "Example: --source kind=parquet,path=data/example,target_col=wdl,train_pct=0.5 "
+             "--source kind=bin,path=data/input/*.bin,k=1.0",
     )
     p.add_argument("--ckpt-dir", default=CKPT_DIR,
                     help="Where to write nnue_v400_epochNN_*.pt checkpoints.")
@@ -431,8 +319,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
                          "encode_positions() on the same FENs. Use --no-encode-cache to "
                          "always re-encode (e.g. while iterating on encoding.py itself).")
     p.add_argument("--show-config", action="store_true",
-                    help="print the resolved configuration (including the DATASETS "
-                         "mix) and exit without training")
+                    help="print the resolved configuration and exit")
     p.add_argument("--lr-dense", type=float, default=None,
                     help="Separate learning rate for dense layers L2 and L3.")
     p.add_argument("--freeze-l1-epochs", type=int, default=0,
@@ -1361,19 +1248,9 @@ def train(args: argparse.Namespace) -> None:
     SystemExit when there is no usable source; ValueError when the checkpoint L1 shape is not the
     NNU5 shape.
     """
-    # No --source on the command line? Use the DATASETS block at the top of
-    # this file. That block — not the CLI — is the normal way to configure a
-    # run (CLAUDE.md rule 8); --source exists only to override it for
-    # scripted sweeps.
     if not args.sources:
-        args.sources = sources_from_config()
-        if not args.sources:
-            raise SystemExit(
-                "train_nnue.py: no data sources. Either set pct > 0 for at least one\n"
-                "entry in the DATASETS block at the top of this file, or pass --source.")
-        print("Sources (from the DATASETS block at the top of this file):")
-    else:
-        print("Sources (from --source on the command line, overriding the DATASETS block):")
+        raise SystemExit("Pass --source for each approved training input.")
+    print("Training sources:")
 
     if args.device == "auto":
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -1617,7 +1494,5 @@ if __name__ == "__main__":
         for key, val in sorted(vars(parsed_args).items()):
             if key not in ("show_config", "sources"):
                 print(f"  {key.ljust(width)} = {val!r}")
-        for d in DATASETS:
-            print(f"  dataset: {d['name']}  pct={d['pct']}  mode={d['mode']}  lam={d['lam']}")
         raise SystemExit(0)
     train(parsed_args)

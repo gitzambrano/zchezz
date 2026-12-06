@@ -17,9 +17,7 @@ training target is
 
 so a mislabelled column lands on the WRONG SIDE of the blend: the trainer
 uses it as the evaluation term when it is really ground truth, inverting
-what lambda means for that dataset. Measured example: `private_source_052`
-(47,495,908 rows) has exactly THREE distinct values — {0.0, 0.5, 1.0} —
-across every row sampled. That is an outcome, not an evaluation.
+what lambda means for that dataset.
 
 This script renames the column. It does NOT add columns, does NOT compute
 anything, and does NOT touch the values.
@@ -80,40 +78,7 @@ RENAMES = {
 # sync a second time. The trainer derives wdl from cp on the fly.
 #
 # Every entry is RE-VERIFIED per file before the drop (see verify_droppable).
-DROPS = {
-    # --- `wdl` contaminated with a baked-in blend -----------------------
-    # Measured: wdl == 0.40*result + 0.60*sigmoid(cp/320), mean abs error
-    # 0.00000. That is the old LAMBDA_WDL=0.4 frozen into the data. Both
-    # cp and result are present and correct, so the blend column is not
-    # merely redundant, it is wrong.
-    "private_source_007": ["wdl"],
-    "private_source_008": ["wdl"],
-    "private_source_009": ["wdl"],
-
-    # --- `wdl` written at the wrong temperature ------------------------
-    # Measured: wdl == sigmoid(cp/500), mean abs error 0.00000. The project
-    # constant is 320 (CLAUDE.md rule 10). cp is present, so drop it.
-    #
-    # `result` is dropped too, and that is the deliberate part: these are
-    # GENERATED positions, no game was ever played from them, and the old
-    # generator SYNTHESISED result from cp with a +/-50cp threshold. It
-    # therefore carries no information that cp does not already carry.
-    # Keeping it would invite lam > 0, which would blend cp against a
-    # function of cp -- circular, and silently so. The generator has been
-    # fixed to leave result empty; this removes the already-written ones.
-    "private_source_003": ["wdl", "result"],
-    "private_source_004": ["wdl", "result"],
-
-    # --- `result` column that is present but ALWAYS EMPTY ---------------
-    # A column that never carries a value is worse than an absent one: it
-    # advertises a signal that does not exist and invites lam > 0 on
-    # datasets where lam can never do anything.
-    "private_source_013": ["result"],
-    "private_source_014": ["result"],
-    "private_source_024": ["result"],
-    "private_source_031": ["result"],
-    "private_source_039": ["result"],
-}
+DROPS = {}
 
 # Expected value set for a column being renamed to `result`, and how much
 # of the file must match. A result column is WHITE-relative 0/0.5/1.
@@ -370,7 +335,7 @@ def main() -> int:
         print("\nNow update train/train_nnue.py's DATASETS block: the affected\n"
               "dataset no longer needs wdl_is='result' — it has a real `result`\n"
               "column, so the default wdl_is='wdl' is correct again. Also update\n"
-              "data/Data.md.")
+              "docs/datasets.md.")
     return 0
 
 

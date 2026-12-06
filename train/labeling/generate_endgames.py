@@ -57,7 +57,7 @@ import uci_score  # noqa: E402
 # ═══════════════════════════════════════════════════════════════════════════
 
 SF_PATH  = r"engine\stockfish_fast\stockfish\stockfish-windows-x86-64-avxvnni.exe"
-OUT_DIR  = r"data\private_source_004"
+OUT_DIR  = r"data\generated_endgames"
 
 # ── Formatos de saída ──────────────────────────────────────────────────────
 # Qualquer subconjunto de: 'parquet', 'bin', 'epd'
@@ -749,8 +749,8 @@ def _worker_evaluate(records: List[Dict]) -> Tuple[List[Dict], Dict[str, int]]:
             # was removed there; see CLAUDE.md rule 10.
             #
             # Consequence for the datasets already produced with the old
-            # code (private_source_003/2): their `result` column is NOT an
-            # outcome. Keep lam = 0.00 for them — see data/Data.md.
+            # code (generated_endgames): their `result` column is NOT an
+            # outcome. Keep lam = 0.00 for them — see docs/datasets.md.
             result = ""
 
             results.append({

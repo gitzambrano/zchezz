@@ -108,6 +108,17 @@
 - Keep generated reports and environments under the ignored `artifacts/`.
 - Preserve frozen snapshots and active experiments during cleanup.
 
+## Private training records
+
+- Keep dataset names, manifests, catalogs, training recipes, and storage locators outside Git.
+- Keep account emails and identifiers in private operator configuration.
+- Preserve verified archive snapshots, provenance, correction history, and source inventories.
+- Reconcile every configured source and verify destination SHA-256 before removing a local source.
+- Use a private, hash-pinned allowlist for training. Verify file identity, target compatibility, and split lineage before training.
+- Audit approved files and dataset aggregates. Include Black-to-move checks. Withhold files with unknown or invalid provenance.
+- Verify the archive and its member inventory before restoring approved inputs. Keep exact duplicates traceable to their sources.
+- Use the private operator guide for archive recovery and dataset eligibility. See the public [data format contract](docs/datasets.md) for score conventions.
+
 ## Local environment
 
 Machine-specific paths, accounts and vaults live in `AGENTS.local.md`, which Git ignores. Read it when present. Never copy those details into tracked files.

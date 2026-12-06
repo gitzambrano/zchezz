@@ -13,6 +13,14 @@ if str(ROOT) not in sys.path:
 from colab.private import load
 
 CONFIG = {"root": ROOT, "max_file_bytes": 8_000_000}
+EMAIL = re.compile(r"(?i)(?<![a-z0-9._%+~-])[a-z0-9._%+~-]{1,64}"
+                   r"@([a-z0-9.-]{1,253}\.[a-z]{2,63})\b")
+DRIVE_RESOURCE = re.compile(
+    r"https?://(?:drive\.google\.com/(?:[^\s\"`<>]*/)?(?:folders|file/d|open\?id=)"
+    r"|docs\.google\.com/(?:document|spreadsheets|presentation)/d/)"
+)
+NOTEBOOK = re.compile(r"https?://colab\.research\.google\.com/drive/(?!NOTEBOOK_ID_)"
+                      r"[a-zA-Z0-9_-]{10,}")
 
 
 def private_identifiers(data):
@@ -37,7 +45,12 @@ def scan(root, identifiers):
     findings = []
     for name in sorted(set(paths) - {""}):
         path = Path(root) / name
-        if not path.is_file() or path.stat().st_size > CONFIG["max_file_bytes"]:
+        if not path.is_file():
+            continue
+        if name.startswith(("data/", "private/")):
+            findings.append({"file": name, "categories": ["private_path"]})
+            continue
+        if path.stat().st_size > CONFIG["max_file_bytes"]:
             continue
         try:
             text = path.read_text(encoding="utf-8-sig")
@@ -46,6 +59,10 @@ def scan(root, identifiers):
         categories = []
         if any(value in text for value in identifiers):
             categories.append("private_identifier")
+        if any(match.group(1).lower() != "example.invalid" for match in EMAIL.finditer(text)):
+            categories.append("email_address")
+        if DRIVE_RESOURCE.search(text) or NOTEBOOK.search(text):
+            categories.append("private_resource_link")
         if re.search(r'[\x22\x27](?:refresh_token|access_token)[\x22\x27]\s*:\s*[\x22\x27](?:1//|ya29\.)[A-Za-z0-9_-]{20,}', text):
             categories.append("oauth_token")
         if "-----BEGIN " + "PRIVATE KEY-----" in text:
@@ -70,7 +87,7 @@ def main():
     if findings:
         print(json.dumps(findings, indent=2))
         return 1
-    print("No configured personal identifiers, OAuth token literals, or private keys found in scanned candidate files.")
+    print("No private paths, real email addresses, resource links, configured identifiers, or credentials found.")
     if not identifiers:
         print("Private account configuration is absent. Personal identifier comparison was unavailable.")
     print("This check excludes ignored files, unreadable files, files over 8 MB, and Git history.")

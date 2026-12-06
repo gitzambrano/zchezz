@@ -103,7 +103,6 @@ This document records the validated release milestones and empirical gates for t
 ### v6.05 (Supported Secondary Line Baseline)
 - **Engine Directory:** `engine/c/zchezz_v605/`
 - **Evaluator:** NNU5 HalfKAv2-32-Bucket (`22528 -> 256 -> 64 -> 1`, 11,547,408 bytes), SCReLU activation.
-- **Training:** Retrained 20 deep epochs on GPU across 300M+ positions (validation loss 0.507).
   - Direct head-to-head vs v604: 13.0 - 7.0 (+107.5 Elo) in pure evaluation; 11.5 - 8.5 (+52.5 Elo) with fast head enabled.
 - **Key Enhancements:**
   - Dual-NNUE Fast Auxiliary Head: calibrated via GPU Ridge regression on internal SCReLU activations ($r = 0.7093$).

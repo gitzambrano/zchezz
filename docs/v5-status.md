@@ -15,7 +15,7 @@ This document tracks the experimental investigation and baseline status of the N
 - **Conclusion:** Root-probe labeling is valid infrastructure, but the distillation objective does not yield robust playing strength.
 
 ### 2. Capacity Scaling / NNU5 Diagnostic (v5.21)
-- **Setup:** HalfKP-8Bucket (`5120 -> 192 -> 32 -> 1`, ~1.98 MB weights) trained on 2.4M phase-balanced positions.
+- **Setup:** HalfKP-8Bucket (`5120 -> 192 -> 32 -> 1`, ~1.98 MB weights).
 - **Fixed-Node Results (200k nodes/move):**
   - vs v5.06: -70.44 Elo (15W/2D/23L).
   - vs v3.28: -136.97 Elo (12W/1D/27L).

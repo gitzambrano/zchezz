@@ -48,7 +48,7 @@ Shared head layout:
       8348     4  float   policy_kld
       8352     4  uint32  reserved           (record ends at 8356)
 
-PLANE SEMANTICS — input_format=1, EMPIRICALLY VERIFIED on private_source_085 data
+PLANE SEMANTICS — input_format=1
 (the wiki documents formats 2/3; the actively-fed runs emit format 1,
 whose layout differs — every claim below was confirmed against real
 chunks via castling-rights anchors, see tests/debug_lc0_*.py):
@@ -86,23 +86,22 @@ RESULT CONVENTION (why lam=1 works cleanly on this data):
 
 USAGE
     python train/labeling/import_lc0.py --self-test      # decode unit test
-    python train/labeling/import_lc0.py                  # config-block run (small)
+    python train/labeling/import_lc0.py                  # show how to select archives
     python train/labeling/import_lc0.py --tars URL1 URL2 --max-total-rows 500000
 
 BIG RUN (--big) — bulk AlphaZero-style dataset, plan-first:
-    python train/labeling/import_lc0.py --big            # PLAN ONLY: lists the date window's
-                                                         # tars, sizes, ETA and row estimates
-    python train/labeling/import_lc0.py --big --go       # download + convert into BIG_OUT_DIR
+    python train/labeling/import_lc0.py --big --big-run RUN  # List archives in the date window.
+    python train/labeling/import_lc0.py --big --big-run RUN --go  # Import the selected archives.
     knobs: --big-run / --big-date-from / --big-date-to /
            --big-budget-gb / --big-out-dir / --sample-every
     then filter to quiet .bin (the ONE position pipe):
         python train/labeling/process_positions.py \
-            --in data/private_source_066 --out data/private_source_072 \
+            --in data/lc0_bulk_res --out data/lc0_bulk_q \
             --filters quiet --out-format bin
-    then train (BIN_DATASETS entry or CLI):
+    then pass the approved shards to the trainer:
         python train/train_nnue.py \
-            --source kind=bin,path=data/private_source_072/*.bin,k=1.0,name=private_source_081 \
-            --checkpoint-source new --dataset-name private_source_081
+            --source kind=bin,path=data/lc0_bulk_q/*.bin,k=1.0,name=lc0_bulk \
+            --checkpoint-source new --dataset-name lc0_bulk
 
 OUTPUT
     <out-dir>/part_NNNNN.parquet  shards with columns
@@ -111,14 +110,14 @@ OUTPUT
     derived from root_q — see ADD_CP_FROM_ROOT_Q; it is NOT an outcome.)
     Feed to the trainer:
     python train/train_nnue.py \
-        --source kind=parquet,path=data/private_source_069,target_col=result,lam=1.0 \
+        --source kind=parquet,path=data/lc0_import,target_col=result,lam=1.0 \
         --checkpoint-source new --dataset-name lc0_smoke --epochs 2
 
 QUIET FILTER + .BIN (the usual next step, reuses the ONE position pipe):
     python train/labeling/process_positions.py \
-        --in data/private_source_069 --out data/private_source_061 \
+        --in data/lc0_import --out data/lc0_quiet \
         --filters quiet --out-format bin
-    then train with:  --source kind=bin,path=data/private_source_061/*.bin,k=1.0
+    then train with:  --source kind=bin,path=data/lc0_quiet/*.bin,k=1.0
 """
 
 import argparse
@@ -135,17 +134,9 @@ import pandas as pd
 # ═══════════════════════════ CONFIGURATION ═══════════════════════════
 # Everything reachable from the CLI defaults to these constants (rule 8).
 LC0_BASE_URL = "https://storage.lczero.org/files/training_data"
-# private_source_085 (run2) is LCZ's actively-fed run as of 2026-08. test80 stopped
-# receiving real data after 2024-10 (recent tars there are 10 KB stubs).
-DEFAULT_TARS = [
-    "private_source_085/training-run2-test91-20260820-0017.tar",
-    "private_source_085/training-run2-test91-20260820-0117.tar",
-    "private_source_085/training-run2-test91-20260820-0217.tar",
-    "private_source_085/training-run2-test91-20260820-0317.tar",
-]
-_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-RAW_DIR = os.path.join(_ROOT, "data_raw", "lc0")                # downloaded .tar cache (gitignored)
-OUT_DIR = os.path.join(_ROOT, "data", "private_source_069")       # trainer-visible DATASETS dir
+DEFAULT_TARS = []
+
+OUT_DIR = os.path.join(_ROOT, "data", "lc0_import")       # trainer-visible DATASETS dir
 SAMPLE_EVERY = 10                                 # keep every Nth record; positions inside a
                                                   # game are highly correlated, N=10 keeps ~10%
 MAX_TOTAL_ROWS = 1_000_000                        # stop converting once this many rows are kept
@@ -167,15 +158,15 @@ CP_CLAMP = 12_000                                 # |cp| clamp; sigmoid(12000/32
 # Discovers tar archives on the LCZ server within a date window, reports
 # the plan (sizes, estimated rows, disk/training impact) WITHOUT touching
 # the network beyond the directory listing, and downloads + converts only
-# when --go is passed. Measured conversion yield on private_source_085 (2026-08):
+# when --go is passed. Approximate conversion yield:
 # ~4,800 records per compressed MB, ~73% survive process_positions' quiet
 # filter, 75 B per .bin record.
-BIG_RUN          = "private_source_085"
-BIG_DATE_FROM    = "20260801"                     # inclusive YYYYMMDD window
-BIG_DATE_TO      = "20260831"                     # inclusive
+BIG_RUN          = ""
+BIG_DATE_FROM    = None
+BIG_DATE_TO      = None
 BIG_BUDGET_GB    = 20.0                           # compressed tar volume to pull
 BIG_SAMPLE_EVERY = 10                             # keep every Nth record
-BIG_OUT_DIR      = os.path.join(_ROOT, "data", "private_source_066")
+BIG_OUT_DIR      = os.path.join(_ROOT, "data", "lc0_bulk_res")
 BIG_GO           = False                          # False = plan only; --go flips this
 DL_WORKERS       = 6                              # parallel tar downloads (server allows it;
                                                   # measured ~2 MB/s per connection)
@@ -242,7 +233,7 @@ def _dtype_for_size(size: int):
 def side_to_move_is_black(rec: np.ndarray) -> np.ndarray:
     """Per-record side-to-move flag.
 
-    Format 1 (private_source_085 data): the dedicated byte, EMPIRICALLY 0=White/1=Black
+    Format 1: the dedicated byte, EMPIRICALLY 0=White/1=Black
     (settled via ply-0 game-start frames — see module docstring).
     Format 3 would carry stm in invariance_info bit 7 instead."""
     fmt = rec["input_format"]
@@ -773,11 +764,16 @@ def main() -> None:
         return
 
     if args.big:
+        if not args.big_run:
+            p.error("--big needs an upstream run name in --big-run")
         if args.out_dir == OUT_DIR:
             args.out_dir = args.big_out_dir     # --big defaults to its own output tree
         big_run(args)
         return
 
+    if not args.tars:
+        print("Supply upstream archives with --tars.")
+        return
     paths = [download_tar(t, args.raw_dir) for t in args.tars]
     print(f"\nconverting {len(paths)} tar(s) -> {args.out_dir} "
           f"(sample every {args.sample_every}, cap {args.max_total_rows:,} rows)")

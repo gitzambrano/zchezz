@@ -80,7 +80,7 @@ def launch_worker(
     profile = worker["profile_dir"]
     url = worker["notebook_url"]
     cdp_port = worker.get("cdp_port", 9000 + wid)
-    keywords = worker.get("target_keywords", ["run_colab_worker.py", "private_source_035", "zquoridor"])
+    keywords = worker.get("target_keywords", ["run_colab_worker.py", "zquoridor"])
 
     result: Dict[str, Any] = {
         "worker_id": wid,

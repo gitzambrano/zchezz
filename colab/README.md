@@ -143,20 +143,18 @@ The ignore rules cover local account settings, credentials, tokens, cookies,
 browser profiles, traces, screenshots, and reports. Ignore rules do not remove
 information from existing commits.
 
-## Google Drive layout
+## Training inputs
 
-Each worker account keeps its data in its own Drive. Paths are relative to
-`/content/drive/MyDrive`:
+Set `DRIVE_DIR` to an approved directory of packed shards. Set
+`TRAINING_SHA256_FILE` to the private allowlist in `sha256sum` format. Use paths
+relative to the dataset directory in the checksum list. The runner verifies
+the complete shard inventory and runs the semantic audit before training.
+Use `--show-config` to inspect the runner without starting training.
 
-| Path | Content |
-|---|---|
-| `zchezz_data/<dataset>/sp_<profile>_a<account>_s<n>.bin` and `.json` | Self-play shards written by `remote/run_selfplay_colab.sh` and their provenance |
-| `zchezz_checkpoints/<profile>/` | Resumable training checkpoints written by `remote/run_train_colab.sh` |
-| `_quarantine/` inside either folder | Files withheld from training; never read by the trainer |
-
-Before it trains, `remote/run_train_colab.sh` audits the shard folders it reads
-with `train/labeling/audit_datasets.py --data-root` and stops when a file fails
-(`SKIP_AUDIT=1` disables this). See `docs/datasets.md` for the correction rules.
+Set `ZCHEZZ_COLAB_WORKLOADS` to a private JSON file to configure per-worker
+paths or overrides. The local default is `private/colab-workers.local.json`.
+The file maps worker IDs to settings such as `drive_dir` and `monitor_paths`.
+See [dataset formats](../docs/datasets.md) for the audit procedure.
 
 ## Canonical paths and compatibility
 

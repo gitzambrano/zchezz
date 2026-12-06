@@ -69,7 +69,6 @@ Quantisation:   int16 (L1 weights), int8 (L2/L3), QA=255, QB=64, SHIFT=8
 
 **Incremental accumulator:** The half-mirror L1 accumulator is updated incrementally on every make/unmake move — only the features that change (piece additions and removals) are recalculated. Passed-pawn and king-distance state (PK17) is also maintained incrementally. Each search thread has its own `NnueAccum`, so Lazy SMP threads never share mutable evaluation state.
 
-The network was trained on positions labeled by Stockfish and also through direct selfplay.
 
 ### Endgame Tablebases
 
@@ -229,7 +228,7 @@ Zchezz maintains three active engine families, each with its own evaluation arch
 
 #### 3. Supported secondary line: v605 (6.x line)
 - **Role:** The high-capacity secondary line representing the deep HalfKAv2 32-bucket architecture.
-- **Evaluator:** NNU5 architecture with 22,528 sparse inputs per perspective, 256 hidden neurons with SCReLU activation, and 64 neurons in layer 2. Retrained for 20 deep epochs on GPU across 300M+ positions (validation loss 0.507), scoring +107.5 Elo over v604.
+- **Evaluator:** NNU5 architecture with 22,528 sparse inputs per perspective, 256 hidden neurons with SCReLU activation, and 64 neurons in layer 2. The engine scored +107.5 Elo against v604.
 - **Search stack:** Features a Dual-NNUE Fast Auxiliary Head calibrated via GPU Ridge regression ($r = 0.7093$), fixed king-bucket invalidation logic, AVX2 vectorized accumulator refresh, staged move generation, and compact sf32 Transposition Table.
 - **Performance:** Achieves search throughput exceeding 1.6M NPS and an average depth of 16.8 plies at 100 ms movetime.
 
@@ -244,21 +243,13 @@ For contributor and developer documentation see the [`docs/`](docs/) directory.
 
 ---
 
+## Contributor documentation
+
+- [Repository layout](docs/repository-layout.md) maps the source directories and entry points.
+- [Build instructions](docs/build.md) and [tests](docs/testing.md) cover local development.
+- [Training](docs/training.md) and [dataset formats](docs/datasets.md) describe the public tooling.
+- [Colab](colab/README.md) describes the runtime entry points and configuration.
+
 ## Author
 
 **Gustavo José Zambrano**
-
-## Repository organization and Colab operations
-
-See [repository layout](docs/repository-layout.md) for source roles and
-[Colab operations](colab/README.md) for the CLI and browser transports.
-All seven accounts use private local identity configuration. Source organization
-and privacy checks are available through `tools/audit_repository.py` and
-`python -m colab.privacy_check`.
-
-## Drive organization and retention
-
-- Local: source, metadata, manifests, provenance, reproducible tools, and active runtime weights/dependencies only. Historical raw datasets, inactive checkpoints and worker snapshots belong in the secondary Drive.
-- Drive: `private_source_032/`, `private_source_020/`, `private_source_033/`, `private_source_025/`. Preserve source-relative paths and immutable snapshots; keep locator details private.
-- Retire a local historical file only after matching its current SHA-256 to verified destination evidence and checking dependencies. Archive presence does not imply training eligibility; use the frozen allowlist and semantic audit.
-<!-- /drive-retention-policy -->

@@ -3,6 +3,7 @@
 This directory preserves targeted inspection, repair, and download utilities.
 These scripts are not the default monitor or launcher. A file with a `test_`
 prefix here is an operational browser utility, not an automated unit test.
+Keep diagnostics that contain dataset paths or locations in private operator records.
 Some utilities reconnect runtimes, execute cells, or change Drive sharing.
 Select a utility only for an explicit request for that action.
 

@@ -50,7 +50,6 @@ CLEANUP_CONFIG = {
     "clean_deprecated_checkpoints": True,
     "clean_intermediate_epochs": False,
     "clean_duplicate_stockfish": True,
-    "clean_redundant_raw_data": False,
 }
 
 
@@ -98,7 +97,6 @@ def collect_targets(
     root: Path,
     tracked: set[Path],
     clean_intermediate_epochs: bool = False,
-    clean_redundant_raw_data: bool = False,
 ) -> list[tuple[Path, str, int]]:
     """Scan and collect safe deletion candidates."""
     targets: list[tuple[Path, str, int]] = []
@@ -206,14 +204,6 @@ def collect_targets(
     if sf_fast.is_dir() and is_safe(sf_fast):
         targets.append((sf_fast, "duplicate_stockfish_clone", get_path_size(sf_fast)))
 
-    # 7. Redundant raw selfplay datasets that already have filtered versions
-    if clean_redundant_raw_data:
-        for raw_name in ("private_source_075", "private_source_074"):
-            raw_dir = root / f"data/{raw_name}"
-            filtered_dir = root / f"data/{raw_name}_filter"
-            if raw_dir.is_dir() and filtered_dir.is_dir() and is_safe(raw_dir):
-                targets.append((raw_dir, "redundant_raw_selfplay", get_path_size(raw_dir)))
-
     # De-duplicate targets
     seen = set()
     unique_targets = []
@@ -259,9 +249,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="Perform inspection without deleting files")
     parser.add_argument("--show-config", action="store_true", help="Print configuration and exit")
-    parser.add_argument("--all", action="store_true", help="Clean all categories including intermediate epochs and redundant raw data")
+    parser.add_argument("--all", action="store_true", help="Clean all categories including intermediate epochs")
     parser.add_argument("--checkpoints", action="store_true", help="Clean intermediate epoch checkpoints in active profiles")
-    parser.add_argument("--raw-data", action="store_true", help="Clean redundant raw selfplay datasets")
 
     args = parser.parse_args()
 
@@ -270,14 +259,12 @@ def main() -> int:
         return 0
 
     clean_intermediate = args.all or args.checkpoints
-    clean_raw = args.all or args.raw_data
 
     tracked = get_tracked_files(ROOT)
     targets = collect_targets(
         root=ROOT,
         tracked=tracked,
         clean_intermediate_epochs=clean_intermediate,
-        clean_redundant_raw_data=clean_raw,
     )
 
     if not targets:

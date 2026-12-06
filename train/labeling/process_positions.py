@@ -24,8 +24,8 @@ With `--filters none` this script is a pure FORMAT CONVERTER:
 and with filters on it is the dataset builder it always was:
 
     python train/labeling/process_positions.py \\
-        --in data/private_source_027 \\
-        --out data/private_source_007 \\
+        --in data/input \\
+        --out data/output \\
         --filters quiet --out-format parquet
 
 Run `--help` for the full flag list, or `--dry-run` to see exactly what a
@@ -211,16 +211,8 @@ import uci_score  # noqa: E402
 # glob pattern. Each OUTPUT is a DIRECTORY (chunked, resumable) or a FILE
 # (single streamed file, format inferred from its extension).
 # On the CLI: repeat --in / --out to give more than one pair.
-INPUTS = [
-    r'data\private_source_027',
-    r'data\private_source_028',
-    r'data\private_source_029',
-]
-OUTPUTS = [
-    r'data\private_source_007',
-    r'data\private_source_008',
-    r'data\private_source_009',
-]
+INPUTS = []
+OUTPUTS = []
 
 IN_FORMAT      = 'auto'        # 'auto' (by extension) | 'epd' | 'pgn' | 'bin' | 'parquet'
 OUT_FORMATS    = ['parquet']   # any subset of ['parquet','bin','epd','pgn'], written together.
@@ -1907,6 +1899,10 @@ def main(argv=None) -> int:
         width = max(len(k) for k in vars(cfg))
         for k, v in vars(cfg).items():
             print(f"  {k.upper().ljust(width)} = {v!r}")
+        return 0
+
+    if not inputs:
+        print("Supply an input and an output with --in and --out.")
         return 0
 
     if cfg.use_stockfish and not os.path.isfile(cfg.sf_path):

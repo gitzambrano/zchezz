@@ -9,15 +9,14 @@ The reusable teaching format under `train/teaching/` follows the same rule. It s
 ## Profile entry point
 
 ```bash
-python train/run.py                    # v335
-python train/run.py --profile v335
-python train/run.py --profile v510
-python train/run.py --profile v605
-python train/run.py --profile v328    # frozen NNU3 baseline (pre-v3.29)
 python train/run.py --show-config
+python train/run.py --source "kind=bin,path=data/example/*.bin,k=1.0"
+python train/run.py --profile v605 --source "kind=parquet,path=data/example,lam=0.0"
 ```
 
-A bare run defaults to v335. Inspection mode must not train or modify artifacts.
+The default profile is v335. Training requires explicit sources. Repeat `--source`
+for each source in the private recipe. Verify the allowlist and complete the
+[audit](datasets.md) before you start.
 
 ## v335 / v334 / v332 / v331 / v328 NNU3 family
 
