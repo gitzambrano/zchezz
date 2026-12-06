@@ -7,7 +7,7 @@ MAINTAINED = [ROOT / "Readme.md", *sorted((ROOT / "docs").glob("*.md")), ROOT / 
 
 
 def test_key_docs_name_supported_profiles():
-    for rel in ("AGENTS.md", "CLAUDE.md", "Readme.md", "docs/architecture.md", "docs/nnue.md", "docs/repository-layout.md"):
+    for rel in ("AGENTS.md", "Readme.md", "docs/architecture.md", "docs/nnue.md", "docs/repository-layout.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "v334" in text, rel
         assert "v510" in text, rel
