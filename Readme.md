@@ -247,7 +247,8 @@ For contributor and developer documentation see the [`docs/`](docs/) directory.
 
 - [Repository layout](docs/repository-layout.md) maps the source directories and entry points.
 - [Build instructions](docs/build.md) and [tests](docs/testing.md) cover local development.
-- [Training](docs/training.md) and [dataset formats](docs/datasets.md) describe the public tooling.
+- [Which script to run](docs/scripts.md) maps each task (self-play, tournament, data, teaching, training) to its canonical script.
+- [Training](docs/training.md), [dataset formats](docs/datasets.md) and the [dataset catalog](docs/dataset-catalog.md) cover data, origin and lineage.
 - [Colab](colab/README.md) describes the runtime entry points and configuration.
 
 ## Author

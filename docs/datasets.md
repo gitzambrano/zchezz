@@ -1,8 +1,9 @@
 # Dataset formats and validation
 
-The public tools define file formats and audit rules. Keep dataset names, storage
-locations, source inventories, manifests, and training recipes in private
-operator records.
+The public tools define file formats and audit rules. The
+[dataset catalog](dataset-catalog.md) lists every dataset, its origin, which
+engine it trained, and whether it may be used again. Storage locations and
+account details stay in private operator records.
 
 ## Score conventions
 
@@ -26,7 +27,7 @@ later positions within the same game and shard.
 
 ## Validate inputs
 
-1. Verify each input against the private allowlist. Check SHA-256, evaluator
+1. Verify each input against the hash-pinned allowlist. Check SHA-256, evaluator
    provenance, target compatibility, and split lineage.
 2. Audit each approved dataset. The audit checks files and dataset aggregates,
    including checks for an inverted score on Black-to-move positions.

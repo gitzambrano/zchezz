@@ -43,5 +43,5 @@ def test_repository_audit_has_a_non_mutating_inspection_mode():
 
 
 def test_legacy_browser_imports_resolve_after_diagnostic_moves():
-    legacy = importlib.import_module("colab.inspect_workers")
+    legacy = importlib.import_module("colab.quick_check")
     assert Path(legacy.__file__).parent.name == "diagnostics"

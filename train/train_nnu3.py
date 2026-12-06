@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NNU3 training entrypoint. Bare execution trains the default v335 profile."""
+"""NNU3 training entrypoint: forwards to `train/run.py --profile v335`. Pass `--source` for each input."""
 from __future__ import annotations
 import subprocess,sys
 from pathlib import Path

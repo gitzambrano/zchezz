@@ -108,16 +108,15 @@
 - Keep generated reports and environments under the ignored `artifacts/`.
 - Preserve frozen snapshots and active experiments during cleanup.
 
-## Private training records
+## Dataset records
 
-- Keep dataset names, manifests, catalogs, training recipes, and storage locators outside Git.
-- Keep account emails and identifiers in private operator configuration.
-- Preserve verified archive snapshots, provenance, correction history, and source inventories.
-- Reconcile every configured source and verify destination SHA-256 before removing a local source.
-- Use a private, hash-pinned allowlist for training. Verify file identity, target compatibility, and split lineage before training.
+- Keep `docs/dataset-catalog.md` current: every dataset's name, origin, evaluator, budget, size, which engine it trained, and whether it may be used again. Update it when you add a dataset or train a release.
+- Keep storage locators (local paths, Drive IDs, links), account emails and credentials out of Git, in private operator configuration.
+- Train only through `train/run.py`. It writes `checkpoints/<profile>/runs/<UTC>.json` and `latest.training.json` with every input file's SHA-256; keep these records with the checkpoint.
+- Use a hash-pinned allowlist for training. Verify file identity, target compatibility, and split lineage before training.
 - Audit approved files and dataset aggregates. Include Black-to-move checks. Withhold files with unknown or invalid provenance.
-- Verify the archive and its member inventory before restoring approved inputs. Keep exact duplicates traceable to their sources.
-- Use the private operator guide for archive recovery and dataset eligibility. See the public [data format contract](docs/datasets.md) for score conventions.
+- Preserve verified archive snapshots, provenance, correction history, and source inventories. Verify destination SHA-256 before removing a local source.
+- See [docs/datasets.md](docs/datasets.md) for score conventions and [docs/scripts.md](docs/scripts.md) for the script of each task.
 
 ## Local environment
 
