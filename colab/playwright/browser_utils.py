@@ -38,35 +38,26 @@ DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.
 
 
 def save_profile_cookies(ctx: Any, profile_dir: str) -> None:
-    """Save persistent cookies backup to cookies.json inside profile and project directory."""
+    """Save persistent cookies backup to cookies.json inside the profile directory, never inside the repository."""
     try:
         cookies = ctx.cookies()
         if not cookies:
             return
 
-        # 1. Primary save inside profile directory
+        # Save inside profile directory
         out_path = Path(profile_dir) / "cookies.json"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(cookies, f, indent=2)
-
-        # 2. Local mirror inside the project repository (gitignored)
-        mirror_dir = Path(__file__).resolve().parents[1] / "cookies"
-        mirror_dir.mkdir(parents=True, exist_ok=True)
-        profile_name = Path(profile_dir).name
-        mirror_path = mirror_dir / f"{profile_name}_cookies.json"
-        with open(mirror_path, "w", encoding="utf-8") as f:
             json.dump(cookies, f, indent=2)
     except Exception:
         pass
 
 
 def load_profile_cookies(ctx: Any, profile_dir: str) -> None:
-    """Load and inject persistent cookies backup from profile or local project mirror."""
+    """Load and inject persistent cookies backup from the profile directory."""
     try:
         candidates = [
             Path(profile_dir) / "cookies.json",
-            Path(__file__).resolve().parents[1] / "cookies" / f"{Path(profile_dir).name}_cookies.json",
         ]
         for in_path in candidates:
             if in_path.is_file():
